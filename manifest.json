@@ -1,0 +1,115 @@
+{
+  "action": {
+    "default_icon": {
+      "128": "icons/icon-128.png",
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    },
+    "default_title": "Open EmberNote"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "ExtPay.js"
+      ],
+      "matches": [
+        "https://extensionpay.com/*"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "js": [
+        "src/telemetry/relay.js",
+        "src/studio-picker.js"
+      ],
+      "matches": [
+        "https://suno.com/studio",
+        "https://suno.com/studio?*",
+        "https://suno.com/studio/*"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "js": [
+        "src/stream-tap-core.js",
+        "src/stream-tap.js",
+        "src/create-tap.js"
+      ],
+      "matches": [
+        "https://suno.com/*"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "js": [
+        "src/stream-tap-core.js",
+        "src/telemetry/relay.js",
+        "src/stream-driver.js",
+        "src/page-notice.js"
+      ],
+      "matches": [
+        "https://suno.com/*"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
+  "cross_origin_embedder_policy": {
+    "value": "require-corp"
+  },
+  "cross_origin_opener_policy": {
+    "value": "same-origin"
+  },
+  "description": "Upload your audio to Suno. Clean the small clips left behind.",
+  "host_permissions": [
+    "https://extensionpay.com/*",
+    "https://suno.com/*",
+    "https://auth.suno.com/*",
+    "https://studio-api-prod.suno.com/*",
+    "https://*.suno.ai/*",
+    "https://*.amazonaws.com/*",
+    "https://*.cloudfront.net/*",
+    "https://embernote-backend.godcornel62.workers.dev/*",
+    "https://securetoken.googleapis.com/*"
+  ],
+  "icons": {
+    "128": "icons/icon-128.png",
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png"
+  },
+  "manifest_version": 3,
+  "minimum_chrome_version": "120",
+  "name": "EmberNote",
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "permissions": [
+    "tabs",
+    "cookies",
+    "storage",
+    "sidePanel",
+    "offscreen"
+  ],
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "version": "3.3.0",
+  "version_name": "3.3.0",
+  "externally_connectable": {
+    "matches": [
+      "https://embernote-backend.godcornel62.workers.dev/*"
+    ]
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0wkZ6LwfQDGCoKz671oGLCZWTI17Y08RSOnABVZiwO9x/w1Ol7jGMhQTxGi1GfSJ77/GPuBklyO3Q+i5Semmab/XlKTbD0u1MQvpmpbWH6kbsCQ7Ddg83fgWnxi2ds9MBmK8/GOndh3FsvxAaRu5sOBC9ZbSo9uIBi4FYHE7Jz9H0UNJZXBpXJjvl6Sjn8bR7Eaq26hmHoI0qt4g9z2hb2KsJ+hQdG3s5ieplLag4ylJ6jAhX0O70+elwgnMZMO4SYWvq16TV6xGMz+NNzHsUhogUCM7r1qo5x4WD6KD6MdzJOd6gztjnYJDQpB2FN+R+UFHDfsQx29gLG+eYDvm4QIDAQAB"
+}

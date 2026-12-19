@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Don't Die (Impossible Rage Game)</title>
+  <style>
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      background: #0d0f18;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    #game-container {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      height: 720px;
+      max-height: 96vh;
+      background: #131722;
+      border: 2px solid #2a3148;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(255, 75, 100, 0.15);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+    }
+    /* Top HUD */
+    .hud {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .hud-box {
+      background: rgba(13, 15, 24, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hud-score { color: #00f0ff; }
+    .hud-best { color: #ffd700; }
+    .hud-coins {
+      color: #ffd700;
+      background: rgba(255, 215, 0, 0.15);
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 215, 0, 0.3);
+      transition: all 0.2s ease;
+    }
+    .hud-coins.boosted {
+      color: #00f0ff;
+      background: rgba(0, 240, 255, 0.25);
+      border-color: #00f0ff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
+      animation: pulseBoost 1s infinite alternate;
+    }
+    @keyframes pulseBoost {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.08); }
+    }
+    .hud-deaths { color: #ff4757; }
+
+    /* Space Walk Timer Banner */
+    .hud-spacewalk {
+      display: none;
+      color: #e0f7fa;
+      background: rgba(0, 240, 255, 0.2);
+      border: 1px solid #00f0ff;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+      animation: pulseGlow 0.6s infinite alternate;
+    }
+    @keyframes pulseGlow {
+      0% { opacity: 0.8; }
+      100% { opacity: 1; }
+    }
+
+    /* Pause button in HUD */
+    .hud-pause-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      font-size: 12px;
+      transition: all 0.15s ease;
+    }
+    .hud-pause-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: scale(1.1);
+    }
+    .hud-pause-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Troll Toast: "Life doesn't have a pause button" */
+    .troll-toast {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(255, 71, 87, 0.95);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 25px rgba(255, 71, 87, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 50;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+    .troll-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      animation: shakeToast 0.3s ease-in-out;
+    }
+    @keyframes shakeToast {
+      0%, 100% { margin-left: 0; }
+      20%, 60% { margin-left: -8px; }
+      40%, 80% { margin-left: 8px; }
+    }
+
+    /* Doomed Green Laser Subtitle Banner */
+    .doomed-banner {
+      position: absolute;
+      top: 140px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 30, 18, 0.92);
+      border: 2px solid #2ed573;
+      box-shadow: 0 0 30px rgba(46, 213, 115, 0.8);
+      color: #2ed573;
+      padding: 14px 24px;
+      border-radius: 16px;
+      text-align: center;
+      font-weight: 800;
+      z-index: 45;
+      pointer-events: none;
+      display: none;
+      animation: pulseGreen 0.4s infinite alternate;
+    }
+    .doomed-banner .doomed-title {
+      font-size: 17px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      color: #7bed9f;
+    }
+    .doomed-banner .doomed-sub {
+      font-size: 13px;
+      color: #a4b0be;
+      font-style: italic;
+    }
+    @keyframes pulseGreen {
+      0% { transform: translateX(-50%) scale(0.98); }
+      100% { transform: translateX(-50%) scale(1.02); }
+    }
+
+    /* Real Pause Overlay */
+    #pause-screen {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 12, 20, 0.88);
+      backdrop-filter: blur(12px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 35;
+    }
+    #pause-screen h2 {
+      font-size: 34px;
+      font-weight: 900;
+      color: #00f0ff;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    #pause-screen p {
+      font-size: 14px;
+      color: #a4b0be;
+      margin-bottom: 24px;
+      max-width: 320px;
+      line-height: 1.5;
+    }
+
+    /* Death Screen */
+    #death-screen {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 12, 20, 0.88);
+      backdrop-filter: blur(12px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 30;
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .death-title {
+      font-size: 38px;
+      font-weight: 900;
+      color: #ff4757;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+      text-shadow: 0 0 25px rgba(255, 71, 87, 0.6);
+    }
+    .death-reason {
+      font-size: 15px;
+      color: #ffb8b8;
+      background: rgba(255, 71, 87, 0.15);
+      border: 1px solid rgba(255, 71, 87, 0.3);
+      padding: 10px 18px;
+      border-radius: 12px;
+      margin: 12px 0 20px;
+      max-width: 380px;
+      line-height: 1.4;
+      font-style: italic;
+    }
+    .death-stats {
+      font-size: 14px;
+      color: #a4b0be;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 20px;
+    }
+    .death-stats span b {
+      color: #fff;
+    }
+    .restart-btn {
+      background: linear-gradient(135deg, #00f0ff, #0072ff);
+      color: #000;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 240, 255, 0.4);
+      transition: all 0.15s ease;
+      letter-spacing: 0.5px;
+    }
+    .restart-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0, 240, 255, 0.6);
+    }
+    .hint-subtext {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #747d8c;
+    }
+
+    /* Start Screen - Pure Discovery */
+    #start-screen {
+      position: absolute;
+      inset: 0;
+      background: rgba(13, 16, 26, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 40;
+    }
+    .logo-badge {
+      display: inline-block;
+      background: rgba(255, 71, 87, 0.2);
+      color: #ff4757;
+      border: 1px solid #ff4757;
+      padding: 4px 14px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 14px;
+    }
+    .game-logo {
+      font-size: 52px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fff;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .game-logo span {
+      color: #ff4757;
+      text-shadow: 0 0 35px rgba(255,71,87,0.8);
+    }
+
+    /* Touch Mobile Controls */
+    .touch-controls {
+      position: absolute;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 20px;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .touch-btn {
+      width: 64px;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #fff;
+      pointer-events: auto;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .touch-btn:active {
+      background: rgba(0, 240, 255, 0.4);
+      transform: scale(0.92);
+    }
+    .touch-dpad {
+      display: flex;
+      gap: 14px;
+    }
+  
+    /* EmberNote Additions */
+    body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      background: #0d0f18 !important;
+      overflow: hidden !important;
+    }
+    #game-container {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: 100% !important;
+      max-height: 100% !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    .hud-pause-btn {
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+  </style>
+</head>
+<body>
+
+
+  <div id="game-container">
+    <!-- Top HUD -->
+    <div class="hud">
+      <div class="hud-box">
+        <span class="hud-score">Height: <b id="hud-val-height">0m</b></span>
+        <span class="hud-best">Best: <b id="hud-val-best">0m</b></span>
+      </div>
+      <div class="hud-box" style="gap:8px;">
+        <span class="hud-spacewalk" id="hud-val-spacewalk">🌌 <b>5.0s</b></span>
+        <span class="hud-coins" id="hud-coins-box">🪙 <b id="hud-val-coins">0</b>/3</span>
+        <span class="hud-deaths">💀 <b id="hud-val-deaths">0</b></span>
+        <button class="hud-pause-btn" id="btn-sound-toggle" title="Toggle Sound">🔊</button>
+        <button class="hud-pause-btn" id="btn-pause"  title="Pause Game">⏸</button>
+      </div>
+    </div>
+
+    <!-- Troll Toast -->
+    <div id="pause-troll-toast" class="troll-toast">Life doesn't have a pause button. KEEP RUNNING!</div>
+
+    <!-- Green Space Laser Doomed Banner -->
+    <div id="doomed-banner" class="doomed-banner">
+      <div class="doomed-title">👽 You know you're doomed, right?</div>
+      <div class="doomed-sub">"We might as well help you out..."</div>
+    </div>
+
+    <!-- Game Canvas -->
+    <canvas id="canvas" width="480" height="660"></canvas>
+
+    <!-- Real Pause Screen -->
+    <div id="pause-screen">
+      <h2>GAME PAUSED</h2>
+      <p>You got lucky. The pause button actually worked this time.<br>Take a breath and get back in there.</p>
+      <button class="restart-btn" id="btn-resume">RESUME RUN</button>
+      <div class="hint-subtext">Press P or SPACE to Resume</div>
+    </div>
+
+    <!-- Start / Title Screen -->
+    <div id="start-screen">
+      <div class="logo-badge">Rage Platformer</div>
+      <h1 class="game-logo">DON'T <span>DIE</span></h1>
+      <p style="font-size: 15px; color:#a4b0be; margin: 18px 0 32px; max-width: 320px; line-height: 1.5;">
+        A bunch of random things are trying to kill you.<br>
+        <span style="color:#ff4757; font-weight:700;">Discover the rules yourself. Good luck.</span>
+      </p>
+
+      <button class="restart-btn" id="btn-start" >START RUN</button>
+      <div class="hint-subtext">Press SPACE or Click to Play</div>
+    </div>
+
+    <!-- Death Screen -->
+    <div id="death-screen">
+      <div class="death-title">YOU DIED</div>
+      <div class="death-reason" id="death-reason-text">Cause of death: Existing.</div>
+      <div class="death-stats">
+        <span>Height Reached: <b id="death-stat-height">0m</b></span>
+        <span>Personal Best: <b id="death-stat-best">0m</b></span>
+      </div>
+      <button class="restart-btn" id="btn-restart" >TRY AGAIN</button>
+      <div class="hint-subtext">Press SPACE or Click to Try Again</div>
+    </div>
+
+    <!-- Touch Mobile Controls -->
+    <div class="touch-controls" id="touch-controls">
+      <div class="touch-dpad">
+        <div class="touch-btn" id="btn-left">◀</div>
+        <div class="touch-btn" id="btn-right">▶</div>
+      </div>
+      <div class="touch-btn" id="btn-jump">▲</div>
+    </div>
+  </div>
+
+  
+  <script src="game.js"></script>
+</body>
+</html>

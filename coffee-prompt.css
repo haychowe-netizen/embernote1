@@ -1,0 +1,13 @@
+#ember-coffee[hidden],#ember-coffee-card[hidden]{display:none!important}
+#ember-coffee{position:relative;margin-left:auto;display:flex;align-items:center;gap:3px;font-family:inherit}
+#ember-coffee button{cursor:pointer;font:inherit;border:1px solid #92572d;color:#ffe5c9;background:#2d1c12;box-shadow:none;min-height:32px}
+#ember-coffee-toggle{border-radius:12px;padding:5px 9px;font-size:19px!important;line-height:1}
+#ember-coffee-dismiss{border-color:transparent!important;background:transparent!important;border-radius:50%;font-size:20px!important;padding:2px 7px;color:#c6ac99!important}
+#ember-coffee button:hover{background:#49301e}
+#ember-coffee button:focus-visible,#ember-coffee a:focus-visible{outline:2px solid #ff9b47;outline-offset:3px}
+#ember-coffee-card{position:absolute;right:0;top:calc(100% + 10px);z-index:1000;width:min(270px,calc(100vw - 52px));box-sizing:border-box;padding:17px;border:1px solid #955c33;border-radius:17px;background:#241710;box-shadow:0 12px 32px #0009;color:#fff0e3;line-height:1.5;font-size:13px}
+#ember-coffee-card strong{display:block;font-size:15px;margin-bottom:7px}
+#ember-coffee-card p{margin:0 0 13px;color:#d1b8a4}
+#ember-coffee-link{display:block;text-align:center;text-decoration:none;color:#231408;background:#ff9b47;border-radius:10px;padding:9px 12px;font-weight:700}
+
+#ember-coffee-toggle{display:flex;align-items:center;justify-content:center;flex:0 0 auto}#ember-coffee button::before,#ember-coffee button::after{display:none!important}#ember-coffee-toggle svg{width:20px;height:20px;display:block}

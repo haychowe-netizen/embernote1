@@ -1,0 +1,8 @@
+.ember-update-notice[hidden] { display: none !important; }
+.ember-update-notice { margin: 0 0 16px; padding: 15px 16px; border: 1px solid rgba(255,151,62,.45); border-radius: 16px; background: linear-gradient(125deg,#382013,#211711); color: #fff0df; font: 14px/1.55 system-ui,sans-serif; }
+.ember-update-notice strong { display: block; font-size: 15px; }
+.ember-update-notice p { margin: 5px 0 12px; color: #dfc4ad; }
+.ember-update-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.ember-update-actions button { width: auto; min-height: 38px; padding: 8px 14px; border-radius: 10px; border: 1px solid #ff9a49; background: #ff963d; color: #261306; font: 600 13px/1.4 system-ui,sans-serif; cursor: pointer; }
+.ember-update-actions [data-update-dismiss] { background: transparent; border-color: #826048; color: #f5dcc6; }
+.ember-update-actions button:focus-visible { outline: 2px solid #fff0df; outline-offset: 3px; }

@@ -1,0 +1,16 @@
+#ember-plans { color-scheme:dark; box-sizing:border-box; width:min(390px,94vw); max-height:94dvh; margin:auto; padding:24px 18px 18px; border:1px solid #774629; border-radius:23px; color:#fff6ea; background:radial-gradient(ellipse at 0 0,#452110,transparent 58%),#1d1410; font:14px/1.45 system-ui,sans-serif; text-align:left; box-shadow:0 20px 70px #0009 }
+#ember-plans::backdrop {background:#0b0605bd;backdrop-filter:blur(4px)}
+#ember-plans h2 {font:700 24px/1.2 system-ui;letter-spacing:-.8px;margin:6px 0 10px;color:inherit}
+#ember-plans p {font:13px/1.5 system-ui;color:#d9bdab;margin:8px 0 16px;overflow-wrap:anywhere}
+#ember-plans .eyebrow {color:#ffad6c;font-size:11px;font-weight:700;letter-spacing:1.6px}
+#ember-plans button,#credit-balance {cursor:pointer;font:inherit;color:inherit}
+#ember-plans .dismiss {float:right;background:#ffffff0b;border:0;border-radius:50%;width:32px;height:32px;font-size:21px}
+#ember-plans .choice {box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin:10px 0;padding:14px 12px;border:1px solid #614330;background:#ffffff05;border-radius:15px;text-align:left;font-size:15px;font-weight:650}
+#ember-plans .choice[aria-pressed=true]{border-color:#ff974b;background:#ff842218;box-shadow:inset 0 0 0 1px #ff974b}
+#ember-plans .choice[aria-pressed=true]::before {content:'✓';color:#ffae69}
+#ember-plans .choice span {flex:1}
+#ember-plans small {display:block;color:#ccad97;font-size:12px;font-weight:400;margin-top:3px}
+#ember-plans .continue {width:100%;padding:14px 6px;border:0;border-radius:13px;background:linear-gradient(110deg,#ffb360,#ff8639);color:#251004;font-weight:750;margin:6px 0 4px}
+#ember-plans button:disabled{opacity:.6;cursor:wait}
+#ember-plans p:last-child {margin:8px 0 0;text-align:center;font-size:12px}
+#credit-balance {background:#fc8a2412;color:#ffbb83;border:1px solid #94532b;border-radius:20px;padding:7px 12px;font-size:12px;margin:10px 0}

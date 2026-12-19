@@ -1,0 +1,91 @@
+/* EmberNote visual layer; shared upload and cleanup logic are unchanged. */
+:root{--background:#100c0b;--card:#201713;--foreground:#fff4e9;--border:#503225;--input:#583a2c;--primary:#ff973f;--primary-foreground:#211006;--success:#9dd9a9;--muted:#2d211c;--muted-foreground:#c7afa0;--lift:0 14px 34px -20px #000;background:#100c0b;font-family:Samsung One,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}
+html{background:#100c0b}html,body{background:radial-gradient(ellipse at 8% 0%,#9f3f1466 0,transparent 44%),linear-gradient(155deg,#4a2113 0,#21140f 34%,#100c0b 70%,#080808 100%);background-attachment:fixed;color:var(--foreground)}
+body>div{padding:12px!important}.console{padding:10px 4px;min-height:0;gap:18px}.brand{justify-content:flex-start!important;margin:12px 10px 20px!important;padding-bottom:0!important;gap:12px!important}.brand-mark{width:42px;height:42px;filter:none;box-shadow:none;border-radius:12px}.brand-name{background:none;-webkit-text-fill-color:var(--foreground);color:var(--foreground)!important;animation:none;font-family:Samsung Sharp Sans,system-ui,sans-serif!important;font-size:23px!important;letter-spacing:-1px}.app-header:empty{display:none}
+.workspace-tabs{display:grid!important;grid-template-columns:repeat(3, 1fr)!important;gap:6px;padding:6px;border:1px solid #9f5a353d;border-radius:18px;background:#120d0bc9;box-shadow:0 10px 24px #0003}.workspace-tab{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;width:100%;min-height:50px;padding:10px 6px;border:1px solid transparent;border-radius:13px;color:#d2b9a7;background:transparent;font-size:13.5px;box-shadow:none!important;text-transform:none;letter-spacing:0}.workspace-tab[aria-selected=true]{color:#ffe1c4;border-color:#b66c3f;background:linear-gradient(130deg,#7d3b1e,#432314);box-shadow:inset 0 1px 0 #ffca8b1c!important}.workspace-tab:not([aria-selected=true]):hover{background:#ff973f12;border-color:#ff973f45}.workspace-tab:before,.workspace-tab:after{display:none!important}.workspace-tab-icon.ember-tab-icon{display:inline-block!important;width:20px;height:20px;min-width:20px;padding:0;flex:0 0 20px;border-radius:0;background-color:currentColor!important;background-image:none!important;filter:none!important;box-shadow:none!important;transform:none!important;mask-size:contain;mask-repeat:no-repeat;mask-position:center;-webkit-mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center}.ember-upload-icon{mask-image:url("icons/upload.svg");-webkit-mask-image:url("icons/upload.svg")}.ember-lyrics-icon{mask-image:url("icons/feather.svg");-webkit-mask-image:url("icons/feather.svg")}.ember-clean-icon{mask-image:url("icons/brush.svg");-webkit-mask-image:url("icons/brush.svg")}
+
+/* Glowing Waiting-for-Upload Game Prompt */
+.upload-arcade-trigger{margin:14px 0 6px;width:100%}
+.arcade-glow-btn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#3a1b0e,#1f110a);border:1.5px solid #ff973f;color:#fff;cursor:pointer;text-align:left;animation:arcade-glow-pulse 2.2s ease-in-out infinite;box-sizing:border-box}
+.arcade-glow-btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+@keyframes arcade-glow-pulse{0%,100%{box-shadow:0 0 14px #ff973f4d,inset 0 1px 0 #ffca8b33;border-color:#ff973f}50%{box-shadow:0 0 28px #ff973f99,0 0 10px #ffb46466,inset 0 1px 0 #ffdca066;border-color:#ffb877}}
+.arcade-glow-sparkle{font-size:24px;flex:0 0 28px;display:flex;align-items:center;justify-content:center;animation:arcade-sparkle-bounce 2s ease-in-out infinite}
+@keyframes arcade-sparkle-bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.15) rotate(-6deg)}}
+.arcade-glow-text{display:flex;flex-direction:column;gap:3px}
+.arcade-glow-text strong{font-size:13.5px;font-weight:800;color:#ffe6d0;letter-spacing:-.2px}
+.arcade-glow-text small{font-size:11.5px;color:#ffb585;font-weight:500;line-height:1.3}
+
+/* In-Sidepanel Arcade Overlay */
+.upload-arcade-overlay{display:flex;flex-direction:column;position:fixed;inset:8px;z-index:99999;background:#100b09fc;backdrop-filter:blur(14px);border:1px solid #7d4424;border-radius:20px;padding:12px;gap:8px;box-sizing:border-box;box-shadow:0 20px 60px #000c,0 0 30px #ff973f33}
+.arcade-overlay-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px}
+.arcade-back-btn{min-height:34px!important;padding:6px 14px!important;font-size:12px!important;font-weight:700!important;border-radius:10px!important;cursor:pointer}
+.arcade-overlay-status{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:#ffe1c4;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arcade-pulse-dot{width:8px;height:8px;min-width:8px;border-radius:50%;background:#ff973f;box-shadow:0 0 8px #ff973f;animation:dot-pulse 1.4s infinite}
+@keyframes dot-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.arcade-overlay-frame-box{position:relative;flex:1;min-height:0;width:100%;border-radius:14px;overflow:hidden;background:#0d0f18;border:1px solid rgba(255,255,255,.08)}
+.arcade-overlay-frame{width:100%;height:100%;border:none;display:block}
+.module{padding:20px;border:1px solid #b570493d;border-radius:22px;background:linear-gradient(145deg,#2f211bf2,#191310f5);box-shadow:0 14px 30px #0003;animation:none}.module h2{font-size:21px;letter-spacing:-.6px}.module-heading{gap:10px}.section-glyph{filter:none!important;background-color:var(--primary)!important;background-image:none!important;mask-image:url("icons/upload.svg");mask-size:contain;mask-repeat:no-repeat;mask-position:center}.section-glyph>*{display:none!important}.bare-glyph{filter:none!important}.profile-description,.field-note{color:var(--muted-foreground);line-height:1.6}.help-link,.hint{color:#e9a36e!important;border-color:#b66c3f!important;box-shadow:none!important;filter:none!important}
+.button{border-radius:13px;font-size:13px;font-weight:700;letter-spacing:.01em;text-transform:none;min-height:44px;box-shadow:none!important}.button-primary{background:linear-gradient(120deg,#ffac56,#f0782e);border:1px solid #ffb96e;color:#281005;box-shadow:0 5px 18px #f0782e22!important}.button-primary:not(:disabled):hover{background:linear-gradient(120deg,#ffbc74,#ff8b40);border-color:#ffcb8a}.button-quiet{background:#1b130f;border-color:#6d4733;color:#ffe1c4}.button-quiet:not(:disabled):hover{background:#422718;border-color:#b57049}.button-danger{color:#ffb7a2;background:#78322433;border-color:#ac5b3d88}
+.clean-module{display:block}.clean-heading{display:flex;align-items:center;gap:11px;margin:0 0 12px}.clean-brush{display:inline-block;width:25px;height:25px;background:var(--primary);color:var(--primary);flex:0 0 25px;mask-size:contain;mask-repeat:no-repeat;mask-position:center}.clean-intro{font-size:16px;line-height:1.5;color:#ead6c7;margin-bottom:16px}.clean-help{font-size:12px;line-height:1.6;color:var(--muted-foreground);margin:0 0 18px}.clean-help summary{cursor:pointer;color:#d8a27e}.clean-help p{margin-top:8px}.clean-toolbar{gap:8px;margin:12px 0 18px}.clean-toolbar .button{flex:1;padding:10px 12px}.clean-status{font-size:13px;color:#ddc5b4;line-height:1.6;margin:0 0 16px}.clean-groups{gap:12px}.clean-group{padding:16px;border-radius:16px;border-color:#82503366;background:#110c0980}.clean-group h3{font-family:inherit;font-size:17px}.clean-count{margin:5px 0;color:#c7a68f}.clean-group details{color:#debda4}.clean-group .button{margin-top:10px}.dropzone{border-color:#ac6d444d!important;background:#1a110db3!important;box-shadow:none!important}.dropzone:hover{border-color:var(--primary)!important}.dropzone-icon{color:var(--primary)!important;filter:none!important}.split-settings{border-color:#9a613d44!important;background:#130d0a88!important}.item,.queue-item,.upload-item{border-color:#83533155;background:#1c1410}.connection-mark{box-shadow:none;filter:none}.console-loading-spark:after{color:var(--primary)}input[type=checkbox]{accent-color:var(--primary)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Compact settings and stable tab positioning. */
+body>div{justify-content:flex-start!important}.console{align-content:start!important;flex:none;width:100%;margin:0 auto!important}.workspace-panel{align-content:start}.app-header{min-height:0}.profile-module{gap:12px;padding:18px 20px}.profile-module .module-heading{margin:0}.profile-module h2{display:flex;align-items:center;gap:10px;font-size:18px}.ember-wrench-icon{display:inline-block;width:22px;height:22px;flex:0 0 22px;background:var(--primary);mask:url("icons/wrench.svg") center/contain no-repeat;-webkit-mask:url("icons/wrench.svg") center/contain no-repeat}.profile-module .split-settings{display:grid;gap:8px;padding:0;border:0!important;background:transparent!important;box-shadow:none;margin:0}.split-settings .switch-field{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;margin:0}.split-settings .switch-field input{width:18px;height:18px}.split-settings .field-note{font-size:12px;margin:0;line-height:1.6}.clean-reminder{display:block;padding:12px 14px;border-left:3px solid #ff973f;border-radius:0 10px 10px 0;background:#ff973f0d;color:#e5c7b1;font-size:12px;line-height:1.6;margin:0 0 18px}.clean-reminder strong{display:block;color:#ffe3c9;margin-bottom:3px}.part-lineup,.part-failure-groups{display:none!important}.ember-upload-notice{padding:14px;border:1px solid #bd744447;border-radius:12px;background:#3f241b66;font-size:13px;line-height:1.6;color:#ffe0c4}.ember-upload-notice[data-tone=error]{border-color:#cc765c88}.split-failure-report{padding:14px;border-radius:12px}.item-phase{font-size:13px;line-height:1.5}
+
+/* One continuous flight path, with orange completion styling. */
+:root{--success:#ff973f}.queue-item[data-status=complete]{--item-color:#ff973f;border-color:#c47a4588}.queue-item[data-status=complete] .item-status{color:#ffc18a;background:#ff973f14;border-color:#ff973f55}.queue-item[data-status=complete]::before{background:#ff973f}.ember-flight-bar{position:relative;width:100%;height:7px;overflow:hidden;background:#5b3a2a66;border-radius:999px}.ember-flight-fill{display:block;height:100%;background:linear-gradient(90deg,#c95e24,#ffb25e);border-radius:inherit;transition:width .3s ease;box-shadow:0 0 9px #ff973f44}.ember-flight-bar[data-waiting=true] .ember-flight-fill{animation:ember-flight-glow 1.8s ease-in-out infinite}.ember-flight-labels{display:flex;justify-content:space-between;margin-top:8px;color:#bda38f;font-size:10px;font-weight:700;letter-spacing:.04em}.ember-flight-labels [data-state=active]{color:#ffc18a}.ember-flight-labels [data-state=done]{color:#e0b48e}.split-failure-report{padding:0;border:0;background:transparent;margin:0}.item-phase{color:#e6c9b2}.queue-item[data-status=failed] .item-phase{color:#ffc2a8}.queue-item[data-status=complete] .item-phase{color:#ffc18a}@keyframes ember-flight-glow{50%{filter:brightness(1.3)}}@media(prefers-reduced-motion:reduce){.ember-flight-fill{animation:none!important;transition:none}}
+
+/* Lock Screen System */
+body.ember-locked main.console {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+body.ember-locked #ember-lockscreen {
+  display: block !important;
+}
+
+body:not(.ember-locked) #ember-lockscreen {
+  display: none !important;
+}
+
+body:not(.ember-locked) main.console {
+  display: grid !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+/* Eliminate legacy support/changelog dialogs completely */
+#support-dialog, #changelog-dialog {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+
+
+
+/* Minimal upload/game chrome. Keep the queue hook without an empty card. */
+#queue-empty{display:none!important}
+.arcade-overlay-header{flex:0 0 auto;min-height:38px}
+.arcade-back-btn{flex:0 0 auto;min-width:78px}
+.arcade-overlay-status{flex:0 0 auto;margin-left:auto;max-width:none;color:#d8bca6;font-size:12px}
+
+/* Visible upload/completion signal without covering the game. */
+.arcade-overlay-status{padding:7px 11px;border:1px solid transparent;border-radius:999px;transition:background .25s,border-color .25s,box-shadow .25s,color .25s}
+.arcade-status-indicator{display:inline-block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#bca18d}
+.arcade-overlay-status[data-state=uploading] .arcade-status-indicator{background:#ff973f;box-shadow:0 0 9px #ff973f99;animation:ember-status-pulse 1.6s ease-in-out infinite}
+.arcade-overlay-status[data-state=done]{color:#bbf7d0;background:#14532d55;border-color:#4ade8080;box-shadow:0 0 16px #22c55e44;animation:ember-done-glow 2.2s ease-in-out infinite}
+.arcade-overlay-status[data-state=done] .arcade-status-indicator{background:#4ade80;box-shadow:0 0 10px #4ade80aa}
+.upload-arcade-overlay[data-upload-state=done]{border-color:#4ade8077;box-shadow:0 20px 60px #000c,0 0 24px #22c55e33}
+.arcade-overlay-status[data-state=idle] .arcade-status-indicator{display:none}
+@keyframes ember-status-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.78)}}
+@keyframes ember-done-glow{0%,100%{box-shadow:0 0 12px #22c55e33}50%{box-shadow:0 0 24px #22c55e77}}
+@media(prefers-reduced-motion:reduce){.arcade-status-indicator,.arcade-overlay-status[data-state=done]{animation:none!important}}
+
+/* Account notices remain visible when the queue is below the scroll position. */
+#ember-access-notice{position:fixed;inset:auto 10px max(10px,env(safe-area-inset-bottom));z-index:2147483647;display:flex;align-items:center;gap:10px;padding:12px 14px!important;border:1px solid #67b883;border-radius:14px;background:#14271ff5;color:#d5f9df;box-shadow:0 4px 24px #0009;font-size:13px;line-height:1.4}
+#ember-access-notice[hidden],#ember-access-notice button[hidden]{display:none!important}
+#ember-access-notice span{flex:1}
+#ember-access-notice button{flex:0 0 100px;padding:9px;border:1px solid #82c898;border-radius:9px;background:#b5e8c2;color:#102318;font:inherit;font-weight:700;cursor:pointer}
+#dropzone[aria-disabled=true]{opacity:.65;cursor:default}
